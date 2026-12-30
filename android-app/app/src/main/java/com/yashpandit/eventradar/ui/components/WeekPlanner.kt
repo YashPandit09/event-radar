@@ -1,7 +1,12 @@
 package com.yashpandit.eventradar.ui.components
 
 import android.app.DatePickerDialog
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -63,9 +68,27 @@ fun MyWeek(
     val weekend = Discovery.weekend(state.events, today)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
         .padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("My week", style = MaterialTheme.typography.headlineSmall)
-        Text(lastSyncLabel(state.lastSync), style = MaterialTheme.typography.bodySmall)
-        Text("${keys.size} new · ${closing.size + closingJobs.size} closing soon · ${booked.size} registered")
+        val colors = MaterialTheme.colorScheme
+        Column {
+            Text("My week", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(lastSyncLabel(state.lastSync), style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant)
+        }
+        Surface(shape = RoundedCornerShape(20.dp), color = colors.secondaryContainer) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                listOf("New" to keys.size, "Closing soon" to closing.size + closingJobs.size,
+                    "Registered" to booked.size).forEachIndexed { index, (label, count) ->
+                    if (index > 0) VerticalDivider(Modifier.height(36.dp), color = colors.outline.copy(alpha = 0.35f))
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(count.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(label, style = MaterialTheme.typography.labelMedium,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
+            }
+        }
         booked.firstOrNull()?.let { next ->
             SectionTitle("Next registered event")
             WeekRow(next.item.name, formatDisplayDate(next.item.startDate, "Date unconfirmed") + " · " + next.item.city) {
@@ -80,9 +103,9 @@ fun MyWeek(
                 }
             }
             freshRoles.forEach { job ->
-                WeekRow(job.item.role, job.item.company + " · " + job.ratingText) { role(job.item.internshipId) }
+                WeekRow(job.item.role, "Internship · " + job.item.company + " · " + job.ratingText) { role(job.item.internshipId) }
             }
-            OutlinedButton(onClick = { seen(keys) }) { Text("Mark all ${keys.size} as seen") }
+            OutlinedButton(onClick = { seen(keys) }, modifier = Modifier.fillMaxWidth()) { Text("Mark all ${keys.size} as seen") }
         }
         if (closing.isNotEmpty() || closingJobs.isNotEmpty()) {
             SectionTitle("Closing soon")
@@ -116,15 +139,23 @@ fun MyWeek(
 
 @Composable
 private fun SectionTitle(label: String) {
-    HorizontalDivider(Modifier.padding(top = 6.dp))
-    Text(label, style = MaterialTheme.typography.titleMedium)
+    Text(label, Modifier.padding(top = 10.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 }
 
 @Composable
 private fun WeekRow(title: String, subtitle: String, open: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = open).padding(vertical = 6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val colors = MaterialTheme.colorScheme
+    Surface(onClick = open, shape = RoundedCornerShape(16.dp),
+        color = colors.surfaceContainerHigh, contentColor = colors.onSurface) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
+        }
     }
 }
 

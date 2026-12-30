@@ -648,7 +648,8 @@ private fun EventRadarShell(
                     onDismissRequest = { showWeek = false },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                     shape = RadarRadii.SheetTop,
-                    containerColor = sheetContainerColor,
+                    containerColor = colors.surface,
+                    contentColor = colors.onSurface,
                     modifier = Modifier.statusBarsPadding()
                 ) {
                     MyWeek(state,
