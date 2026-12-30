@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared 108-unit silhouette for the launcher, themed icons, splash and status bar. -->
+    <string name="scout_peaks" translatable="false">M27,70 L35.7,40.4 Q37.5,34.3 41.6,39.3 L54,55.6 L66.4,39.3 Q70.5,34.3 72.3,40.4 L81,70 L70.4,70 L65.8,53.9 L55.9,67 Q54,69.4 52.1,67 L42.2,53.9 L37.6,70 Z</string>
+    <string name="scout_star" translatable="false">M54,24 C55.9,31.6 57.4,33.1 64.5,35 C57.4,36.9 55.9,38.4 54,46 C52.1,38.4 50.6,36.9 43.5,35 C50.6,33.1 52.1,31.6 54,24 Z</string>
+</resources>

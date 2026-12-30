@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">MaukaScout</string>
+    <string name="widget_title">MaukaScout · Next 3 Deadlines</string>
+    <string name="share_links_hint">Share links from Chrome or LinkedIn directly to %1$s.</string>
+    <string name="logout_title">Log out of %1$s?</string>
+</resources>

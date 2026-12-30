@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="radar_ink">#111111</color>
+    <color name="radar_cream">#F3EEE3</color>
+    <color name="radar_orange_dark">#E86F3E</color>
+    <color name="notification_accent">#D9541E</color>
+    <color name="widget_surface">#1A1918</color>
+    <color name="widget_border">#383531</color>
+    <color name="widget_muted">#A8A29A</color>
+    <color name="white">#FFFFFF</color>
+</resources>

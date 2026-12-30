@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54"
+        android:scaleX="1" android:scaleY="1">
+        <path android:fillColor="@color/radar_cream" android:pathData="@string/scout_peaks" />
+        <path android:fillColor="@color/radar_orange_dark" android:pathData="@string/scout_star" />
+    </group>
+</vector>

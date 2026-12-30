@@ -1,0 +1,35 @@
+private suspend fun executeWithRetry(
+        maxAttempts: Int = 3,
+        requestBuilder: (String) -> Request
+    ): Result<String> = withContext(Dispatchers.IO) {
+        val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"))
+        val day = today.with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.SATURDAY))
+        val req = requestBuilder("")
+        if (req.method != "GET") return@withContext Result.failure(IOException("Offline test"))
+        val type = req.url.pathSegments.last()
+        val data = JSONArray()
+        when (type) {
+            "events" -> listOf("Workshop", "Sprint", "Reserved", "Hidden", "Sold out", "Meetup").forEachIndexed { i, name ->
+                data.put(JSONObject().put("event_id","qa" + i).put("name",name)
+                    .put("city","Mumbai").put("venue","Hall " + i).put("type","Hackathon")
+                    .put("start_date",day.toString()).put("end_date",day.toString())
+                    .put("first_seen", today.toString()).put("last_verified",today.toString())
+                    .put("ticket_price","Free").put("official_link","https://example.org")
+                    .put("registration_deadline",today.plusDays(1).toString())
+                    .put("travel_time","1 hour").put("travel_cost","~₹80-₹150 round-trip")
+                    .put("my_status",listOf("New","Interested","Registered","Skipped","New","New")[i])
+                    .put("event_status",if (i == 4) "Sold Out" else "Open")
+                    .put("score",9.4 - i * 0.3).put("why_it_fits","Prototype an AI product."))
+            }
+            "internships" -> listOf("Applied", "New", "Rejected", "Skipped", "Saved").forEachIndexed { i, state ->
+                data.put(JSONObject().put("internship_id","role"+i).put("role","AI Engineer "+i)
+                    .put("company","Office "+i).put("my_status",state)
+                    .put("first_seen",today.toString()).put("last_verified",today.toString())
+                    .put("stipend","₹20,000 per month").put("work_mode","Remote").put("score",9.6-i*0.3)
+                    .put("deadline",today.plusDays(6).toString()).put("apply_link","https://example.org"))
+            }
+            "scout_runs" -> data.put(JSONObject().put("run_key","demo").put("events_added",2).put("internships_added",1)
+                .put("sources_checked",5).put("finished_at",Instant.now().toString()))
+        }
+        Result.success(data.toString())
+    }

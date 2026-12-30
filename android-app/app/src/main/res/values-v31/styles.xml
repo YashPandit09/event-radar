@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EventRadar" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/radar_ink</item>
+        <item name="android:statusBarColor">@color/radar_ink</item>
+        <item name="android:navigationBarColor">@color/radar_ink</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/radar_ink</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_radar</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/radar_ink</item>
+    </style>
+</resources>
