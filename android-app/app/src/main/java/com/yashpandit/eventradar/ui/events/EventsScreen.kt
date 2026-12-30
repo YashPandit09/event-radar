@@ -24,7 +24,6 @@ import com.yashpandit.eventradar.model.EventUi
 import com.yashpandit.eventradar.ui.components.EmptyStateCard
 import com.yashpandit.eventradar.ui.components.EventSummaryCard
 import com.yashpandit.eventradar.ui.components.FilterBar
-import com.yashpandit.eventradar.ui.components.LocalScrollPaused
 import com.yashpandit.eventradar.ui.components.SkeletonListPlaceholder
 import com.yashpandit.eventradar.ui.components.SwipeableRadarCard
 import kotlinx.coroutines.launch
@@ -66,8 +65,6 @@ fun EventsScreen(
         return
     }
 
-    val scrollPaused = remember(listState) { derivedStateOf { listState.isScrollInProgress } }
-    CompositionLocalProvider(LocalScrollPaused provides scrollPaused) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -133,6 +130,5 @@ fun EventsScreen(
                 }
             }
         }
-    }
     }
 }

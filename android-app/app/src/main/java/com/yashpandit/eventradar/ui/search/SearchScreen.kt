@@ -26,7 +26,6 @@ import com.yashpandit.eventradar.ui.components.EmptyStateCard
 import com.yashpandit.eventradar.ui.components.EventSummaryCard
 import com.yashpandit.eventradar.ui.components.FilterBar
 import com.yashpandit.eventradar.ui.components.InternshipSummaryCard
-import com.yashpandit.eventradar.ui.components.LocalScrollPaused
 import com.yashpandit.eventradar.ui.components.RadarFilterChip
 import com.yashpandit.eventradar.ui.components.SwipeableRadarCard
 import com.yashpandit.eventradar.ui.theme.RadarRadii
@@ -66,8 +65,6 @@ fun SearchScreen(
     }
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    val scrollPaused = remember(listState) { derivedStateOf { listState.isScrollInProgress } }
-    CompositionLocalProvider(LocalScrollPaused provides scrollPaused) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -170,6 +167,5 @@ fun SearchScreen(
                 }
             }
         }
-    }
     }
 }

@@ -52,11 +52,9 @@ data class TiltState(val x: Float = 0f, val y: Float = 0f)
 
 private val DefaultTiltState: State<TiltState> = mutableStateOf(TiltState())
 private val DefaultDriftState: State<Float> = mutableFloatStateOf(0f)
-private val DefaultScrollPaused: State<Boolean> = mutableStateOf(false)
 
 val LocalDeviceTilt = staticCompositionLocalOf<State<TiltState>> { DefaultTiltState }
 val LocalHoloDrift = staticCompositionLocalOf<State<Float>> { DefaultDriftState }
-val LocalScrollPaused = staticCompositionLocalOf<State<Boolean>> { DefaultScrollPaused }
 
 /**
  * Single shared tilt sensor + shared idle drift phase exposed as State objects.
@@ -163,7 +161,6 @@ fun HoloCardFrame(
     val dark = LocalIsDarkTheme.current
     val tiltState = LocalDeviceTilt.current
     val driftState = LocalHoloDrift.current
-    val scrollPaused = LocalScrollPaused.current
     val reducedMotion = rememberReducedMotion()
 
     val foilAlpha = when (preset) {
@@ -236,7 +233,7 @@ fun HoloCardFrame(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer {
-                if (!reducedMotion && preset != HoloPreset.Silver && !scrollPaused.value) {
+                if (!reducedMotion && preset != HoloPreset.Silver) {
                     val t = tiltState.value
                     rotationY = (t.x * 3.6f).coerceIn(-4.2f, 4.2f)
                     rotationX = (t.y * 2.4f).coerceIn(-3.0f, 3.0f)
@@ -247,9 +244,9 @@ fun HoloCardFrame(
             .drawWithContent {
                 drawContent()
 
-                val isPaused = scrollPaused.value
-                val t = if (reducedMotion || isPaused) TiltState() else tiltState.value
-                val d = if (reducedMotion || isPaused || preset == HoloPreset.Silver) 0f else driftState.value
+                // Keep the same light phase and tilt through drag, fling and release.
+                val t = if (reducedMotion) TiltState() else tiltState.value
+                val d = if (reducedMotion || preset == HoloPreset.Silver) 0f else driftState.value
                 val lightX = (0.5f - t.x * 0.65f + sin(d) * 0.16f).coerceIn(0f, 1f)
                 val lightY = (0.45f + t.y * 0.65f + sin(d * 0.7f + 1.2f) * 0.14f).coerceIn(0f, 1f)
                 val w = size.width
