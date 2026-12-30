@@ -1,14 +1,15 @@
-# MaukaScout for Android (`v4.0.6`)
+# MaukaScout for Android (`v4.1.0`)
 
 Kotlin + Jetpack Compose + Material 3 companion app backed by **Supabase (Postgres + Auth + RLS)**, designed with a unified **Cream, Ink Black, and Burnt Orange** visual identity (dynamic color OFF, real `24dp` frosted-glass Header & Bottom Bar on API 31+, `95%` tint fallback on API 26–30, simulated-glass cards with Cream & Burnt Orange `HoloCardFrame` sheen, `SpecularButton`, `FoldSendButton`, `BellToggleButton`, and `RadarSplash`).
 
 ## Features
 - **Events & Internships** tabs with score/date/deadline sorting, **`Closing Soon`** filter chip, location/fee/status chips, and scroll-safe `45%` release-only swipe gestures with Undo.
 - **Detail sheets** include browser links, Copy Link, Share, Google Maps directions, Add to Calendar, Log Person and per-item reminders.
-- **Calendar & Search:** Month dot/ring grid + Agenda view, cross-entity Search with quick chips.
+- **Calendar & Search:** Swipe the month grid left or right or use the arrows. Short months preserve your preferred day when you return. Agenda and cross-category search remain available.
 - **Reliability & Security:** AES-256-GCM Keystore token storage, Mutex-guarded token refresh, offline queue with UTC conflict resolution, HTTPS-only `network_security_config.xml`, R8 minification & resource shrinking, `allowBackup="false"`, and local crash log export.
 - **Notifications and widget** open the relevant record. Settings shows notification access, sound and alarm diagnostics, test buttons and scheduled reminders.
-- **Animation** keeps the slow card shimmer synchronized with the display. Both axes finish their cycles together. Send buttons animate while waiting for a response and disabled buttons skip shimmer updates.
+- **My week** groups counts, upcoming registrations, discoveries, deadlines and application follow-ups in an opaque sheet. Tap a row to open its details.
+- **Animation** keeps the slow card shimmer synchronized with the display. Scrolling and releasing a card leave the light and tilt continuous. Send buttons animate while waiting for a response and disabled buttons skip shimmer updates.
 
 ## My week and discovery
 
@@ -62,7 +63,7 @@ The widget test temporarily allows the emulator's QA package to host its own wid
 ## Local Setup & Build
 1. Run `../supabase/schema.sql` (and `../supabase/migration_v2_4.sql` if upgrading an older database) in Supabase SQL Editor.
 2. Create your account under **Supabase → Authentication → Users**, and **disable public sign-ups**.
-3. Copy `local.properties.example` → `local.properties` and fill in your **public** Supabase URL & Anon Key (never commit `local.properties` or embed the `service_role` / `sb_secret_*` key in the APK):
+3. Create `local.properties` in `android-app` and fill in your **public** Supabase URL & Anon Key (never commit `local.properties` or embed the `service_role` / `sb_secret_*` key in the APK):
    ```properties
    supabase.url=https://<your-project>.supabase.co
    supabase.anonKey=<your-anon-key>

@@ -37,6 +37,9 @@ import com.yashpandit.eventradar.ui.components.formatDisplayDate
 import com.yashpandit.eventradar.ui.components.formatDisplayDateWithDay
 import com.yashpandit.eventradar.ui.components.simulatedGlassCard
 import com.yashpandit.eventradar.ui.theme.RadarRadii
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -55,8 +58,18 @@ fun CalendarScreen(
     val colors = MaterialTheme.colorScheme
     val today = LocalDate.now(ReminderPlan.IST)
     var showMonthGrid by rememberSaveable { mutableStateOf(true) }
-    var selectedDate by rememberSaveable { mutableStateOf(today) }
-    val visibleMonth = YearMonth.from(selectedDate)
+    val origin = rememberSaveable { YearMonth.from(today) }
+    val center = 12000
+    val pager = rememberPagerState(initialPage = center) { center * 2 + 1 }
+    val scope = rememberCoroutineScope()
+    var preferredDay by rememberSaveable { mutableIntStateOf(today.dayOfMonth) }
+    fun monthAt(page: Int) = origin.plusMonths((page - center).toLong())
+    val visibleMonth = monthAt(pager.currentPage)
+    val selectedDate = visibleMonth.atDay(minOf(preferredDay, visibleMonth.lengthOfMonth()))
+    fun step(delta: Int) {
+        val target = (pager.currentPage + delta).coerceIn(0, pager.pageCount - 1)
+        scope.launch { pager.animateScrollToPage(target) }
+    }
 
     val entries = remember(events, internships, applications) {
         buildList {
@@ -140,7 +153,7 @@ fun CalendarScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 IconButton(
-                                    onClick = { selectedDate = selectedDate.minusMonths(1) },
+                                    onClick = { step(-1) },
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous month", tint = colors.onSurface)
@@ -151,7 +164,7 @@ fun CalendarScreen(
                                     color = colors.onSurface
                                 )
                                 IconButton(
-                                    onClick = { selectedDate = selectedDate.plusMonths(1) },
+                                    onClick = { step(1) },
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next month", tint = colors.onSurface)
@@ -168,70 +181,76 @@ fun CalendarScreen(
                                     )
                                 }
                             }
-                            val leadingBlanks = visibleMonth.atDay(1).dayOfWeek.value - 1
-                            val totalDays = visibleMonth.lengthOfMonth()
-                            val rows = (leadingBlanks + totalDays + 6) / 7
-                            for (r in 0 until rows) {
-                                Row(modifier = Modifier.fillMaxWidth()) {
-                                    for (c in 0 until 7) {
-                                        val dayNum = r * 7 + c - leadingBlanks + 1
-                                        if (dayNum < 1 || dayNum > totalDays) {
-                                            Box(modifier = Modifier.weight(1f).heightIn(min = 48.dp))
-                                        } else {
-                                            val date = visibleMonth.atDay(dayNum)
-                                            val dayItems = entriesByDate[date].orEmpty()
-                                            val hasEvent = dayItems.any { !it.isInternship }
-                                            val hasDeadline = dayItems.any { it.isInternship }
-                                            val isSelected = date == selectedDate
-                                            val isToday = date == today
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .heightIn(min = 48.dp)
-                                                    .padding(2.dp)
-                                                    .clip(RadarRadii.Chip)
-                                                    .background(
-                                                        if (isSelected) colors.primary
-                                                        else colors.surface.copy(alpha = 0f)
-                                                    )
-                                                    .then(
-                                                        if (isToday && !isSelected) {
-                                                            Modifier.border(BorderStroke(1.5.dp, colors.outline), RadarRadii.Chip)
-                                                        } else Modifier
-                                                    )
-                                                    .clickable { selectedDate = date },
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                    Text(
-                                                        "$dayNum",
-                                                        style = MaterialTheme.typography.labelLarge,
-                                                        color = if (isSelected) colors.onPrimary else colors.onSurface
-                                                    )
-                                                    if (hasEvent || hasDeadline) {
-                                                        Spacer(Modifier.height(3.dp))
-                                                        Row(
-                                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                            verticalAlignment = Alignment.CenterVertically
-                                                        ) {
-                                                            if (hasEvent) {
-                                                                Box(
-                                                                    Modifier
-                                                                        .size(6.dp)
-                                                                        .clip(CircleShape)
-                                                                        .background(if (isSelected) colors.onPrimary else colors.onSurface)
-                                                                )
-                                                            }
-                                                            if (hasDeadline) {
-                                                                Box(
-                                                                    Modifier
-                                                                        .size(6.dp)
-                                                                        .border(
-                                                                            width = 1.5.dp,
-                                                                            color = if (isSelected) colors.onPrimary else colors.tertiary,
-                                                                            shape = CircleShape
+                            HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.Top) { page ->
+                                val month = monthAt(page)
+                                Column(Modifier.fillMaxWidth()) {
+                                    val leadingBlanks = month.atDay(1).dayOfWeek.value - 1
+                                    val totalDays = month.lengthOfMonth()
+                                    val rows = (leadingBlanks + totalDays + 6) / 7
+                                    for (r in 0 until rows) {
+                                        Row(modifier = Modifier.fillMaxWidth()) {
+                                            for (c in 0 until 7) {
+                                                val dayNum = r * 7 + c - leadingBlanks + 1
+                                                if (dayNum < 1 || dayNum > totalDays) {
+                                                    Box(modifier = Modifier.weight(1f).heightIn(min = 48.dp))
+                                                } else {
+                                                    val date = month.atDay(dayNum)
+                                                    val dayItems = entriesByDate[date].orEmpty()
+                                                    val hasEvent = dayItems.any { !it.isInternship }
+                                                    val hasDeadline = dayItems.any { it.isInternship }
+                                                    val isSelected = date == selectedDate
+                                                    val isToday = date == today
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .heightIn(min = 48.dp)
+                                                            .padding(2.dp)
+                                                            .clip(RadarRadii.Chip)
+                                                            .background(
+                                                                if (isSelected) colors.primary
+                                                                else colors.surface.copy(alpha = 0f)
+                                                            )
+                                                            .then(
+                                                                if (isToday && !isSelected) {
+                                                                    Modifier.border(BorderStroke(1.5.dp, colors.outline), RadarRadii.Chip)
+                                                                } else Modifier
+                                                            )
+                                                            .clickable { preferredDay = date.dayOfMonth },
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                            Text(
+                                                                "$dayNum",
+                                                                style = MaterialTheme.typography.labelLarge,
+                                                                color = if (isSelected) colors.onPrimary else colors.onSurface
+                                                            )
+                                                            if (hasEvent || hasDeadline) {
+                                                                Spacer(Modifier.height(3.dp))
+                                                                Row(
+                                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                                    verticalAlignment = Alignment.CenterVertically
+                                                                ) {
+                                                                    if (hasEvent) {
+                                                                        Box(
+                                                                            Modifier
+                                                                                .size(6.dp)
+                                                                                .clip(CircleShape)
+                                                                                .background(if (isSelected) colors.onPrimary else colors.onSurface)
                                                                         )
-                                                                )
+                                                                    }
+                                                                    if (hasDeadline) {
+                                                                        Box(
+                                                                            Modifier
+                                                                                .size(6.dp)
+                                                                                .border(
+                                                                                    width = 1.5.dp,
+                                                                                    color = if (isSelected) colors.onPrimary else colors.tertiary,
+                                                                                    shape = CircleShape
+                                                                                )
+                                                                        )
+                                                                    }
+                                                                }
                                                             }
                                                         }
                                                     }

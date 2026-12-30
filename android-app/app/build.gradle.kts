@@ -30,8 +30,8 @@ android {
         applicationId = "com.yashpandit.eventradar"
         minSdk = 26
         targetSdk = 35
-        versionCode = 30
-        versionName = "4.0.6"
+        versionCode = 31
+        versionName = "4.1.0"
 
         buildConfigField("String", "SUPABASE_URL", "\"${localProps.getProperty("supabase.url", "")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProps.getProperty("supabase.anonKey", "")}\"")
